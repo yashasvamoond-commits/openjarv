@@ -21,13 +21,23 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
       - name: Install SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
       - name: Build ARM64 debug APK
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug lintDebug
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon assembleDebug lintDebug 2>&1 | tee /tmp/android-build.log || {
+            python - <<'PYLOG'
+          import pathlib
+          text = pathlib.Path('/tmp/android-build.log').read_text()[-12000:]
+          text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print('::error::' + text)
+          PYLOG
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: OpenJarvis-arm64-debug
