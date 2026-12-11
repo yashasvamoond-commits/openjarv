@@ -1,0 +1,8 @@
+/upstream/
+**/__pycache__/
+*.pyc
+.gradle/
+**/build/
+local.properties
+*.jks
+*.keystore
