@@ -144,8 +144,7 @@ public class AgentService extends Service {
             String outcome = "Chat and memory cleared";
             try {
                 backend.callAttr("clear");
-                SecureConfig vault = new SecureConfig(this);
-                JSONObject config = vault.load(); config.put("memory", ""); vault.save(config);
+                new SecureConfig(this).updateField("memory", "");
                 reload();
             } catch (Exception e) { outcome = "Could not clear all local data"; }
             final String result = outcome;

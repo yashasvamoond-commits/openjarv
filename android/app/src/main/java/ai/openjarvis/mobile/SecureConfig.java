@@ -27,6 +27,11 @@ final class SecureConfig {
         }
         return (SecretKey) store.getKey(ALIAS, null);
     }
+    void updateField(String name, String value) throws Exception {
+        synchronized (SecureConfig.class) {
+            JSONObject config = load(); config.put(name, value); save(config);
+        }
+    }
     JSONObject load() throws Exception {
         String saved = context.getSharedPreferences("vault", 0).getString("data", null);
         if (saved == null) return new JSONObject();

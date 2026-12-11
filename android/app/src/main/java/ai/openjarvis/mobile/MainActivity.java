@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
         input = new EditText(this); input.setHint("Message Jarvis"); input.setMinLines(1); input.setMaxLines(5);
         input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(16000)});
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO); input.setId(1001); page.addView(input);
+        input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO); input.setId(R.id.message_input); page.addView(input);
         try { input.setText(new SecureConfig(this).load().optString("draft", "")); } catch (Exception ignored) { }
         LinearLayout actions = new LinearLayout(this); stop = button("Stop", actions); stop.setEnabled(false);
         send = button("Send", actions); send.setEnabled(false); page.addView(actions);
@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
         if (state != null) exportPending = state.getString("export");
     }
     private void saveDraft() {
-        try { SecureConfig vault = new SecureConfig(this); JSONObject config = vault.load(); config.put("draft", input.getText().toString()); vault.save(config); }
+        try { new SecureConfig(this).updateField("draft", input.getText().toString()); }
         catch (Exception e) { Toast.makeText(this,"Draft could not be saved",Toast.LENGTH_SHORT).show(); }
     }
     @Override protected void onPause() { saveDraft(); super.onPause(); }
