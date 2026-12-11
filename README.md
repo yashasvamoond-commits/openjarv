@@ -5,7 +5,7 @@ a native chat/settings UI, and a deliberately reduced OpenJarvis mobile backend.
 No Termux, separately installed Python, desktop server, or Node runtime is needed.
 Cloud inference requires internet and your provider account/API key.
 
-**Status:** debug APK compiled and Android lint passed in [GitHub Actions](https://github.com/yashasvamoond-commits/openjarv/actions/runs/48798503286). Device testing is still pending.
+**Status:** debug APK compiled and Android lint passed in [GitHub Actions](https://github.com/yashasvamoond-commits/openjarv/actions/runs/48818174356). Device testing is still pending.
 
 [Download the ARM64 preview APK](https://github.com/yashasvamoond-commits/openjarv/releases/download/android-preview/OpenJarvis-arm64.apk) (approximately 20 MB).
 This is not a full port of all upstream agents, tools, server routes or learning
