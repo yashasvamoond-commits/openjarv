@@ -5,8 +5,9 @@ a native chat/settings UI, and a deliberately reduced OpenJarvis mobile backend.
 No Termux, separately installed Python, desktop server, or Node runtime is needed.
 Cloud inference requires internet and your provider account/API key.
 
-**Status:** implementation scaffold with host-tested backend. No APK has been
-compiled or device-tested in this environment (no JDK/Android SDK installed).
+**Status:** debug APK compiled and Android lint passed in [GitHub Actions](https://github.com/yashasvamoond-commits/openjarv/actions/runs/48798503286). Device testing is still pending.
+
+[Download the ARM64 preview APK](https://github.com/yashasvamoond-commits/openjarv/releases/download/android-preview/OpenJarvis-arm64.apk) (approximately 20 MB).
 This is not a full port of all upstream agents, tools, server routes or learning
 features. See [architecture and limitations](docs/ARCHITECTURE.md).
 
@@ -42,7 +43,7 @@ Output: **`android/app/build/outputs/apk/debug/app-debug.apk`** (debug-signed,
 installable on Android 8.0+ ARM64 devices; not x86 emulators). To build using
 GitHub, push this branch and run the **Android APK** Actions workflow. Once it
 succeeds, download `OpenJarvis-arm64-debug` from that run's artifacts. The workflow
-also runs Android lint. It has not been executed as part of this session.
+also runs Android lint. The preview build and lint completed successfully in the linked run.
 
 For production, use Android Studio → Generate Signed App Bundle / APK, choose
 APK, and create/use a private release keystore. Never commit the keystore or
