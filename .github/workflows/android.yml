@@ -6,7 +6,7 @@ on:
   pull_request:
     paths: ['android/**', 'vendor/**', 'tests/**', 'scripts/**', '.github/workflows/android.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -43,3 +43,13 @@ jobs:
           name: OpenJarvis-arm64-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish direct APK download
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/arena/c7e6bbac-openjarv'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view android-preview >/dev/null 2>&1; then
+            gh release create android-preview --target "$GITHUB_SHA" --prerelease --title "OpenJarvis Android preview" --notes "Debug-signed ARM64 APK. Android 8.0 or newer. Cloud chat mobile profile; not the full desktop agent suite. Device testing is pending."
+          fi
+          cp android/app/build/outputs/apk/debug/app-debug.apk OpenJarvis-arm64.apk
+          gh release upload android-preview OpenJarvis-arm64.apk --clobber
