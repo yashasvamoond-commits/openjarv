@@ -1,0 +1,64 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/**', 'vendor/**', 'tests/**', 'scripts/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', 'vendor/**', 'tests/**', 'scripts/**', '.github/workflows/android.yml']
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test mobile backend
+        run: PYTHONPATH=vendor:android/app/src/main/python python -m unittest discover -s tests -v
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Reuse preview signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: openjarvis-preview-signing-v1
+      - name: Install SDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build ARM64 debug APK
+        working-directory: android
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon assembleDebug lintDebug 2>&1 | tee /tmp/android-build.log || {
+            python - <<'PYLOG'
+          import pathlib
+          text = pathlib.Path('/tmp/android-build.log').read_text()[-12000:]
+          text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print('::error::' + text)
+          PYLOG
+            exit 1
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenJarvis-arm64-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Publish direct APK download
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/arena/c7e6bbac-openjarv'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view android-preview >/dev/null 2>&1; then
+            gh release create android-preview --target "$GITHUB_SHA" --prerelease --title "OpenJarvis Android preview" --notes "Debug-signed ARM64 APK. Android 8.0 or newer. Cloud chat mobile profile; not the full desktop agent suite. Device testing is pending."
+          fi
+          cp android/app/build/outputs/apk/debug/app-debug.apk OpenJarvis-arm64.apk
+          gh release upload android-preview OpenJarvis-arm64.apk --clobber
+          gh release edit android-preview --title "OpenJarvis Android 0.2.0 preview" --notes "ARM64 Android 8.0+ debug preview. Version 0.2.0 adds saved conversations, encrypted drafts, text export, system dark mode, actionable errors, provider presets, streaming improvements and context bounds. Built and lint-checked in Actions; physical-device testing remains pending. The first preview used an ephemeral signing key: installing this update over version 0.1.0 may require uninstalling that old app, which erases its data. Copy anything important first. Preview signing is now cached for subsequent builds; production signing is not configured. Cloud text chat only, not the full desktop agent suite."
