@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
     private Button button(String label, LinearLayout parent) { Button b = new Button(this); b.setText(label); parent.addView(b); return b; }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        LinearLayout page = new LinearLayout(this); page.setOrientation(1); page.setPadding(dp(16), dp(28), dp(16), dp(12)); page.setBackgroundColor(Color.rgb(242,246,243));
+        LinearLayout page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setPadding(dp(16), dp(28), dp(16), dp(12)); page.setBackgroundColor(Color.rgb(242,246,243));
         TextView title = new TextView(this); title.setText("OpenJarvis"); title.setTextSize(28); title.setTextColor(Color.rgb(18,70,60)); page.addView(title);
         status = new TextView(this); status.setText("Starting…"); page.addView(status);
         LinearLayout tools = new LinearLayout(this);
@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
         editSettings(config);
     }
     private void editSettings(JSONObject config) {
-        LinearLayout form = new LinearLayout(this); form.setOrientation(1); form.setPadding(dp(20),dp(8),dp(20),dp(8));
+        LinearLayout form = new LinearLayout(this); form.setOrientation(LinearLayout.VERTICAL); form.setPadding(dp(20),dp(8),dp(20),dp(8));
         TextView note = new TextView(this); note.setText("Keys are encrypted with Android Keystore. Custom endpoints receive your messages and selected API key. HTTPS only. Endpoint is an API base (e.g. https://host/v1). Custom uses OpenAI protocol/key. Local GGUF inference is not bundled."); form.addView(note);
         Spinner provider = new Spinner(this); String[] providers = {"openai","anthropic","gemini","custom"}; provider.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, providers)); provider.setSelection(Math.max(0, Arrays.asList(providers).indexOf(config.optString("provider","openai")))); form.addView(provider);
         LinkedHashMap<String, EditText> fields = new LinkedHashMap<>();
