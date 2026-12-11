@@ -1,0 +1,35 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/**', 'vendor/**', 'tests/**', 'scripts/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', 'vendor/**', 'tests/**', 'scripts/**', '.github/workflows/android.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test mobile backend
+        run: PYTHONPATH=vendor:android/app/src/main/python python -m unittest discover -s tests -v
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build ARM64 debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenJarvis-arm64-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
